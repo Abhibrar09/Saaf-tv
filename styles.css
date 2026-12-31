@@ -412,3 +412,38 @@ html, body {
 .app-card{transition:transform .14s ease-out!important}
 .app-card.focused{box-shadow:0 0 0 5px #fff!important}
 .pill-btn,.hero-title,.modal-card *{transition:none!important}
+
+/* header only with the favourites */
+.top-bar{transition:opacity .2s}
+body.in-grid .top-bar{opacity:0}
+.clock-time{font-size:128px!important;font-weight:500!important;color:#ffd66b;text-shadow:0 6px 30px rgba(255,120,60,.55)}
+.clock-ampm{font-size:38px!important;color:#ff9d7a}
+.greeting{font-size:26px!important;color:#7ee7ff!important}
+.clock-date{font-size:27px!important;color:#ffb3d9}
+.bg-vignette{background:linear-gradient(115deg,rgba(124,58,237,.34),rgba(14,165,233,.1) 40%,rgba(236,72,153,.28)),linear-gradient(180deg,rgba(6,9,15,.45),rgba(6,9,15,0) 35%,rgba(5,7,12,.8))!important}
+.app-card.focused{transform:translate3d(0,-14px,0) scale(1.14)!important;z-index:5;box-shadow:0 0 0 5px #fff,0 22px 34px rgba(0,0,0,.6)!important}
+.picker{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:99;background:rgba(5,7,12,.95);text-align:center;padding-top:80px;color:#fff}
+.picker h2{font-size:48px;margin-bottom:30px}
+.picker div{width:900px;margin:0 auto 12px;height:68px;line-height:68px;font-size:30px;border-radius:34px;background:rgba(255,255,255,.08);overflow:hidden}
+.picker div.sel{background:#fff;color:#0b0d12}
+
+.weather{font-size:30px;font-weight:600;color:#a7f3d0;margin-top:6px}
+.thought{font-size:23px;color:rgba(255,255,255,.85);margin-top:4px}
+.saver{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s;text-shadow:0 8px 40px #000}
+.saver b{font-size:260px;font-weight:300}.saver span{font-size:40px}
+body.saving .saver{opacity:1}body.saving #ui-shell{opacity:0}
+#ui-shell{transition:opacity .6s}
+.welcome{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:200;background:linear-gradient(135deg,#1e1b4b,#831843);display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:600;color:#fff;animation:bye 2.6s forwards}
+@keyframes bye{0%,70%{opacity:1}100%{opacity:0}}
+
+/* aurora glass look, bigger cards */
+.dock-row .app-card{width:316px!important;height:180px!important}
+.apps-grid .app-card{width:404px!important;height:228px!important}
+.app-card{border-radius:30px!important;border:2px solid rgba(255,255,255,.22)!important}
+.app-logo-wrap svg{transform:scale(1.08)}
+.app-card.focused{transform:translate3d(0,-14px,0) scale(1.12)!important;border-color:#fff!important;box-shadow:0 0 0 5px #fff,0 0 46px 12px rgba(56,189,248,.75)!important}
+.dock-container{background:linear-gradient(135deg,rgba(30,27,75,.72),rgba(12,74,110,.6))!important;border-radius:48px!important}
+.pill-btn{background:linear-gradient(135deg,rgba(99,102,241,.55),rgba(236,72,153,.45))!important}
+.pill-btn.focused{background:#fff!important;color:#0b0d12!important}
+.hero-title{font-size:80px!important;font-weight:700!important}
+.section-label{font-size:24px!important;color:#7ee7ff!important}

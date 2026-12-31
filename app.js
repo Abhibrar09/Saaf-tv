@@ -149,7 +149,8 @@
     toastTimer: null
   };
 
-  var GRID_COLS = 5;
+  var GRID_COLS = 4;
+  SECONDARY_APPS.unshift(FAVORITE_APPS.pop());
 
   function loadSettings() {
     try {
@@ -233,18 +234,23 @@
     state.settings.bgIndex = ((idx % WALLPAPERS.length) + WALLPAPERS.length) % WALLPAPERS.length;
     saveSettings();
     var wp = WALLPAPERS[state.settings.bgIndex];
-    var nextKey = state.activeBgLayer === "a" ? "b" : "a";
-    var nextEl = document.getElementById("bg-" + nextKey);
-    var currEl = document.getElementById("bg-" + state.activeBgLayer);
-
-    nextEl.style.backgroundImage = "url('" + wp.file + "'), " + wp.fallback;
-    nextEl.classList.add("active");
-    currEl.classList.remove("active");
-    state.activeBgLayer = nextKey;
     updateSystemStatus();
-    if (announce) {
-      showToast("Wallpaper: " + wp.name + " (" + (state.settings.bgIndex + 1) + "/8)");
+    function show(css) {
+      var nextKey = state.activeBgLayer === "a" ? "b" : "a";
+      var nextEl = document.getElementById("bg-" + nextKey), currEl = document.getElementById("bg-" + state.activeBgLayer);
+      nextEl.style.backgroundImage = css;
+      nextEl.classList.add("active"); currEl.classList.remove("active");
+      state.activeBgLayer = nextKey;
     }
+    // A new photo from the internet; your own wallpaper if the net fails.
+    var themes = ["sportscar", "food", "colorful", "supercar", "dessert", "neon"];
+    applyWallpaper.n = (applyWallpaper.n || 0) + 1;
+    var url = "https://loremflickr.com/1920/1080/" + themes[applyWallpaper.n % themes.length] + "?lock=" + Math.floor(Math.random() * 100000), img = new Image(), backup = false;
+    var ticket = applyWallpaper.ticket = (applyWallpaper.ticket || 0) + 1;
+    img.onload = function () { if (ticket === applyWallpaper.ticket) show("url('" + img.src + "')"); };
+    img.onerror = function () { if (!backup) { backup = true; img.src = "https://picsum.photos/1920/1080?random=" + Date.now(); return; } if (ticket === applyWallpaper.ticket) show("url('" + wp.file + "'), " + wp.fallback); };
+    img.src = url;
+    if (announce) showToast("Loading a new wallpaper...");
   }
 
   function resetWallpaperTimer() {
@@ -266,6 +272,9 @@
     card.setAttribute("data-index", String(index));
     card.style.background = app.bg;
     card.innerHTML = '<div class="app-logo-wrap">' + app.svg + "</div>";
+    var logo = new Image();
+    logo.onload = function () { logo.style.cssText = "width:100%;height:100%;object-fit:contain"; var w = card.firstChild; w.innerHTML = ""; w.appendChild(logo); };
+    logo.src = "logo-" + app.name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".png";
     card.addEventListener("click", function () {
       state.section = section;
       state.index = index;
@@ -310,25 +319,30 @@
       target.classList.add("focused");
     }
 
+    document.body.classList.toggle("in-grid", state.section === "grid");
     var track = document.getElementById("content-track");
     if (state.section === "top") {
       track.style.transform = "translate3d(0, 0, 0)";
-      var names = ["Inputs", "Next Wallpaper", "Settings"];
+      var names = ["Fix apps", "Next Wallpaper", "Settings"];
       setHeroTitle(names[state.index] || "ABHIBRAR TV");
     } else if (state.section === "dock") {
       track.style.transform = "translate3d(0, 0, 0)";
       setHeroTitle(FAVORITE_APPS[state.index].name);
     } else if (state.section === "grid") {
       var row = Math.floor(state.index / GRID_COLS);
-      var offset = 270 + row * 210;
+      var offset = 290 + row * 256;
       track.style.transform = "translate3d(0, -" + offset + "px, 0)";
       setHeroTitle(SECONDARY_APPS[state.index].name);
     }
   }
 
   function launchTizenApp(app) {
-    var id = state.settings.customIds[app.id] || realId(app) || app.appId;
-    if (tvReady) { showToast("Opening " + app.name + "..."); ask("/launch?id=" + encodeURIComponent(id), function () {}, function () { showToast(app.name + " did not open. Is it installed?"); }); return; }
+    if (app.id === "mystore") { openStore(); return; }
+    try { localStorage.setItem("recent", app.id); } catch (x) {}
+    setTimeout(recentFirst, 1500);
+    var id = state.settings.customIds[app.id] || realId(app) || (tvReady ? "" : app.appId);
+    if (tvReady && !id) { showToast(app.name + " not found. Use Fix apps to link it."); return; }
+    if (tvReady) { showToast("Opening " + app.name + "..."); ask("/launch?id=" + encodeURIComponent(id), function () {}, function (j) { showToast(app.name + " did not open" + (j && j.error ? ": " + j.error : "")); }); return; }
     try {
       if (window.tizen && tizen.application) {
         tizen.application.launch(id, function () {
@@ -344,9 +358,11 @@
 
   function activateCurrent() {
     if (state.section === "top") {
-      if (state.index === 0) openInputsModal();
+      if (state.index === 0) { fixing = !fixing; showToast(fixing ? "Choose the card that opens the wrong app" : "Fix mode off"); }
       else if (state.index === 1) applyWallpaper(state.settings.bgIndex + 1, true);
       else if (state.index === 2) openSettingsModal();
+    } else if (fixing) {
+      openPicker((state.section === "dock" ? FAVORITE_APPS : SECONDARY_APPS)[state.index]);
     } else if (state.section === "dock") {
       launchTizenApp(FAVORITE_APPS[state.index]);
     } else if (state.section === "grid") {
@@ -587,33 +603,139 @@
   var API = "http://127.0.0.1:8095", tvApps = [], tvReady = false;
   function ask(path, ok, fail) {
     var x = new XMLHttpRequest(); x.open("GET", API + path); x.timeout = 8000;
-    x.onload = function () { var j; try { j = JSON.parse(x.responseText); } catch (e) { return fail(); } j.ok ? ok(j) : fail(); };
+    x.onload = function () { var j; try { j = JSON.parse(x.responseText); } catch (e) { return fail(); } j.ok ? ok(j) : fail(j); };
     x.onerror = x.ontimeout = fail; x.send();
   }
   function norm(n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^webbrowser$/, "internet").replace(/^hotstar$/, "jiohotstar").replace(/^tvplus$/, "samsungtvplus"); }
-  function realId(app) { for (var i = 0; i < tvApps.length; i++) if (norm(tvApps[i].name) === norm(app.name)) return tvApps[i].id; }
+  var MATCH = { samsungtvplus: /^(samsung )?tv ?plus$/i, youtube: /^youtube$/i, jiohotstar: /hotstar/i, spotify: /^spotify/i, applemusic: /^apple ?music/i, netflix: /^netflix$/i, primevideo: /prime ?video/i, appletv: /^apple ?tv/i, sonyliv: /sony ?liv/i, zee5: /zee ?5/i, mxplayer: /^mx ?player/i, discovery: /^discovery/i, crunchyroll: /crunchyroll/i, plex: /^plex$/i, vlcplayer: /^vlc/i, internet: /^(internet|web ?browser|browser)$/i };
+  function realId(app) {
+    var re = MATCH[norm(app.name)];
+    var hit = tvApps.filter(function (a) { return re ? re.test(a.name.trim()) : norm(a.name) === norm(app.name); });
+    hit.sort(function (x, y) { return x.name.length - y.name.length; });
+    return hit[0] && hit[0].id;
+  }
   // Installed apps that are not already listed get added with the TV's own icon.
-  var EXTRA = /^(apple tv|youtube kids|jiocinema|jiotv.*|tizenbrew|tizentube|gallery|jellyfin|apps)$/i;
+  var JUNK = /service|widget|popup|agent|daemon|component|provider|engine|sample|setup|guide|viewer|alert|^app$|^com\.|^org\./i;
+  var USER = /^(apple tv|youtube kids|jiocinema|jiotv.*|tizenbrew|tizentube|gallery|jellyfin|apps)$/i;
   function addMine() {
-    var seen = {};
-    FAVORITE_APPS.concat(SECONDARY_APPS).forEach(function (a) { seen[norm(a.name)] = 1; });
-    tvApps.forEach(function (a) {
-      if (!EXTRA.test(a.name) || seen[norm(a.name)] || !a.icon) return;
+    var seen = {}, ids = {};
+    for (var i = SECONDARY_APPS.length - 1; i >= 0; i--) {
+      if (!realId(SECONDARY_APPS[i]) && !state.settings.customIds[SECONDARY_APPS[i].id]) SECONDARY_APPS.splice(i, 1);
+    }
+    FAVORITE_APPS.concat(SECONDARY_APPS).forEach(function (a) { seen[norm(a.name)] = 1; var id = state.settings.customIds[a.id] || realId(a); if (id) ids[id] = 1; });
+    tvApps.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (a) {
+      var installed = /^[A-Za-z0-9]{10}\./.test(a.id) || /^\d{8,}$/.test(a.id);
+      if (ids[a.id] || seen[norm(a.name)] || !(USER.test(a.name) || (installed && !JUNK.test(a.name)))) return;
       seen[norm(a.name)] = 1;
       var name = a.name.replace(/[<>&"]/g, "");
-      SECONDARY_APPS.push({ id: "tv" + SECONDARY_APPS.length, name: name, appId: a.id, bg: "#151821",
-        svg: '<img alt="" style="max-width:100%;max-height:100%" src="' + API + "/icon?id=" + encodeURIComponent(a.id) + '">' });
+      SECONDARY_APPS.push({ id: "tv_" + a.id, name: name, appId: a.id, bg: "linear-gradient(135deg,#4f46e5,#db2777)",
+        svg: a.icon ? '<img alt="" style="max-width:100%;max-height:100%" title="' + name + '" onerror="this.parentNode.textContent=this.title" src="' + API + "/icon?id=" + encodeURIComponent(a.id) + '">' : '<span style="font-size:30px;font-weight:700">' + name + "</span>" });
     });
+    SECONDARY_APPS.push({ id: "mystore", name: "My Store", bg: "linear-gradient(135deg,#f59e0b,#ef4444)", svg: '<span style="font-size:44px;font-weight:700;color:#fff">My Store</span>' });
     renderApps(); updateFocus();
+  }
+  function openStore() {
+    var el = document.createElement("div"); el.className = "picker"; document.getElementById("tv-stage").appendChild(el);
+    picker = { el: el, i: 0, title: "My Store", list: [{ name: "Samsung app store", go: 1 }, { name: "TizenTube: add NPM module @foxreis/tizentube", tip: 1 }, { name: "Close" }],
+      run: function (x) {
+        if (x.go) { var st = tvApps.filter(function (a) { return /^(apps|samsung apps)$/i.test(a.name); })[0]; if (st) ask("/launch?id=" + encodeURIComponent(st.id), function () {}, function () { showToast("Press Home, then Apps"); }); else showToast("Press Home, then Apps"); }
+        if (x.tip) showToast("In TizenBrew choose Add NPM Module and type @foxreis/tizentube");
+      } };
+    drawPicker();
   }
   function connect(n) {
     ask("/apps", function (j) { tvApps = j.apps; tvReady = true; addMine(); },
       function () { if (n < 20) setTimeout(function () { connect(n + 1); }, 1000); });
   }
   connect(0);
-  setInterval(function () { applyWallpaper(state.settings.bgIndex + 1, false); }, 300000);
+  setInterval(function () { applyWallpaper(state.settings.bgIndex + 1, false); }, 15000);
   document.addEventListener("keydown", function (e) {
     var open = document.querySelector(".modal-backdrop:not(.hidden)");
-    if (e.keyCode === 10009 && !open && !window.tizen) history.back();
+    if (e.keyCode === 10009 && !open && !picker) { e.preventDefault(); e.stopImmediatePropagation(); fixing = false; state.section = "dock"; state.index = 0; updateFocus(); }
   }, true);
+
+  // ---- Link a card to the right TV app ----
+  var fixing = false, picker = null;
+  function openPicker(app) {
+    if (!tvApps.length) { showToast("App list is still loading"); return; }
+    var list = tvApps.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var el = document.createElement("div"); el.className = "picker"; document.getElementById("tv-stage").appendChild(el);
+    picker = { el: el, list: list, i: 0, app: app }; drawPicker();
+  }
+  function drawPicker() {
+    var p = picker, from = Math.max(0, p.i - 4);
+    p.el.innerHTML = "<h2></h2>"; p.el.firstChild.textContent = p.title || "Which app is " + p.app.name + "?";
+    p.list.slice(from, from + 9).forEach(function (a, n) {
+      var d = document.createElement("div"); d.textContent = a.name; if (from + n === p.i) d.className = "sel"; p.el.appendChild(d);
+    });
+  }
+  window.addEventListener("keydown", function (e) {
+    if (!picker) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var k = e.keyCode, n = picker.list.length;
+    if (k === 38 || k === 40) { picker.i = (picker.i + (k === 38 ? -1 : 1) + n) % n; drawPicker(); return; }
+    if (k === 37 || k === 39) { picker.i = Math.max(0, Math.min(n - 1, picker.i + (k === 37 ? -9 : 9))); drawPicker(); return; }
+    if (k !== 13 && k !== 10009 && k !== 27) return;
+    if (k === 13 && picker.run) {
+      var run = picker.run, item = picker.list[picker.i];
+      picker.el.parentNode.removeChild(picker.el); picker = null; run(item); return;
+    }
+    if (k === 13) {
+      state.settings.customIds[picker.app.id] = picker.list[picker.i].id;
+      try { localStorage.setItem("fix_" + picker.app.id, picker.list[picker.i].id); } catch (x) {}
+      showToast(picker.app.name + " linked"); fixing = false;
+    }
+    picker.el.parentNode.removeChild(picker.el); picker = null;
+  }, true);
+  FAVORITE_APPS.concat(SECONDARY_APPS).forEach(function (a) {
+    try { var v = localStorage.getItem("fix_" + a.id); if (v) state.settings.customIds[a.id] = v; } catch (x) {}
+  });
+
+  // ---- Recent app first ----
+  function recentFirst() {
+    var id; try { id = localStorage.getItem("recent"); } catch (x) {}
+    [FAVORITE_APPS, SECONDARY_APPS].forEach(function (list) {
+      for (var n = 1; n < list.length; n++) if (list[n].id === id) {
+        list.unshift(list.splice(n, 1)[0]);
+        if (state.section === (list === FAVORITE_APPS ? "dock" : "grid")) state.index = 0;
+        renderApps(); updateFocus(); return;
+      }
+    });
+  }
+  recentFirst(); setTimeout(recentFirst, 4000);
+  function box(cls, parent) { var d = document.createElement("div"); d.className = cls; parent.appendChild(d); return d; }
+  function web(url, ok) {
+    var x = new XMLHttpRequest(); x.open("GET", url); x.timeout = 8000;
+    x.onload = function () { try { ok(JSON.parse(x.responseText)); } catch (e) {} }; x.send();
+  }
+  // ---- Weather (city comes from the internet connection) and a thought for the day ----
+  var head = document.querySelector(".brand-clock"), sky = box("weather", head), thought = box("thought", head);
+  var LINES = ["Small steps every day go a long way.", "Kindness costs nothing and gives much.", "Learn one new thing today.", "Patience makes hard work easier.", "Be grateful for what is here now.", "Honest work brings quiet sleep.", "Start now, improve as you go."];
+  thought.textContent = LINES[Math.floor(Date.now() / 86400000) % LINES.length];
+  var weatherText = "";
+  function weather() {
+    web("https://ipwho.is/", function (p) {
+      web("https://api.open-meteo.com/v1/forecast?current_weather=true&latitude=" + p.latitude + "&longitude=" + p.longitude, function (w) {
+        weatherText = p.city + "  " + Math.round(w.current_weather.temperature) + "\u00b0C";
+        sky.textContent = weatherText;
+      });
+    });
+  }
+  weather(); setInterval(weather, 1800000);
+  // ---- Screensaver after 2 quiet minutes ----
+  var stage = document.getElementById("tv-stage"), saver = box("saver", stage), idle = Date.now();
+  setInterval(function () {
+    var on = Date.now() - idle > 120000;
+    document.body.classList.toggle("saving", on);
+    if (on) saver.innerHTML = "<b>" + document.getElementById("clock-time").textContent + "</b><span></span>",
+      saver.lastChild.textContent = document.getElementById("clock-date").textContent + (weatherText ? "  \u00b7  " + weatherText : "");
+  }, 1000);
+  window.addEventListener("keydown", function (e) {
+    var asleep = document.body.classList.contains("saving");
+    idle = Date.now(); document.body.classList.remove("saving");
+    if (asleep) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  // ---- Welcome ----
+  var hi = box("welcome", stage); hi.textContent = "Welcome, Abhibrar";
+  setTimeout(function () { hi.parentNode.removeChild(hi); }, 2600);
 })();
