@@ -12,122 +12,101 @@
     { file: "bg8.jpg", name: "Anime Ocean Cliff Dusk", fallback: "linear-gradient(135deg,#1e1b4b,#4c1d95)" }
   ];
 
-  // Crisp, 100% offline inline SVG brand logos (guaranteed never to fail on Tizen TV)
+  // Crisp, 100% offline inline SVG brand logos with colored glass backgrounds
   var FAVORITE_APPS = [
     {
       id: "samsung-tv-plus",
       name: "Samsung TV Plus",
       appId: "3201710015037",
-      bg: "linear-gradient(135deg, #0b1633 0%, #142b6f 100%)",
+      bg: "linear-gradient(135deg, rgba(11, 22, 51, 0.65) 0%, rgba(37, 99, 235, 0.55) 100%)",
       svg: '<svg viewBox="0 0 260 120"><text x="130" y="52" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="3">SAMSUNG</text><rect x="52" y="64" width="156" height="36" rx="18" fill="#2563eb"/><text x="130" y="89" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="1">TV PLUS</text></svg>'
     },
     {
       id: "youtube",
       name: "YouTube",
       appId: "111299001912",
-      bg: "#ffffff",
-      svg: '<svg viewBox="0 0 260 120"><rect x="24" y="34" width="70" height="50" rx="13" fill="#ff0000"/><polygon points="52,48 52,70 72,59" fill="#ffffff"/><text x="106" y="71" fill="#18181b" font-family="Arial,sans-serif" font-weight="800" font-size="32" letter-spacing="-1">YouTube</text></svg>'
+      bg: "linear-gradient(135deg, rgba(255, 0, 0, 0.52) 0%, rgba(160, 0, 0, 0.42) 100%)",
+      svg: '<svg viewBox="0 0 260 120"><rect x="24" y="34" width="70" height="50" rx="13" fill="#ff0000"/><polygon points="52,48 52,70 72,59" fill="#ffffff"/><text x="106" y="71" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="32" letter-spacing="-1">YouTube</text></svg>'
     },
     {
       id: "jiohotstar",
       name: "JioHotstar",
       appId: "3201606009684",
-      bg: "linear-gradient(135deg, #081349 0%, #1d39a6 55%, #b81d77 100%)",
+      bg: "linear-gradient(135deg, rgba(8, 19, 73, 0.62) 0%, rgba(29, 57, 166, 0.52) 55%, rgba(184, 29, 119, 0.55) 100%)",
       svg: '<svg viewBox="0 0 260 120"><path d="M56 26 L63 48 L85 55 L63 62 L56 84 L49 62 L27 55 L49 48 Z" fill="#ffffff"/><text x="158" y="68" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="29" letter-spacing="-0.5">JioHotstar</text></svg>'
-    },
-    {
-      id: "spotify",
-      name: "Spotify",
-      appId: "3201606009684_spotify",
-      bg: "linear-gradient(135deg, #121212 0%, #18181b 100%)",
-      svg: '<svg viewBox="0 0 260 120"><circle cx="58" cy="60" r="28" fill="#1db954"/><path d="M44 52 C54 49 66 50 74 55" stroke="#121212" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M46 61 C55 59 64 60 71 64" stroke="#121212" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M49 70 C56 68 63 69 68 72" stroke="#121212" stroke-width="3.5" stroke-linecap="round" fill="none"/><text x="98" y="70" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="34" letter-spacing="-0.8">Spotify</text></svg>'
     },
     {
       id: "apple-music",
       name: "Apple Music",
       appId: "3201908019041",
-      bg: "linear-gradient(135deg, #fc3c44 0%, #fa233b 55%, #d91c5c 100%)",
+      bg: "linear-gradient(135deg, rgba(252, 60, 68, 0.58) 0%, rgba(217, 28, 92, 0.52) 100%)",
       svg: '<svg viewBox="0 0 260 120"><path d="M58 78 V41 L92 34 V71" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="49" cy="79" rx="11" ry="8" fill="#ffffff"/><ellipse cx="83" cy="72" rx="11" ry="8" fill="#ffffff"/><text x="112" y="70" fill="#ffffff" font-family="Arial,sans-serif" font-weight="700" font-size="31" letter-spacing="-0.5">Music</text></svg>'
+    },
+    {
+      id: "spotify",
+      name: "Spotify",
+      appId: "3201606009684_spotify",
+      bg: "linear-gradient(135deg, rgba(29, 185, 84, 0.52) 0%, rgba(18, 18, 18, 0.65) 100%)",
+      svg: '<svg viewBox="0 0 260 120"><circle cx="58" cy="60" r="28" fill="#1db954"/><path d="M44 52 C54 49 66 50 74 55" stroke="#121212" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M46 61 C55 59 64 60 71 64" stroke="#121212" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M49 70 C56 68 63 69 68 72" stroke="#121212" stroke-width="3.5" stroke-linecap="round" fill="none"/><text x="98" y="70" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="34" letter-spacing="-0.8">Spotify</text></svg>'
     },
     {
       id: "netflix",
       name: "Netflix",
       appId: "11101200001",
-      bg: "#0e0e10",
+      bg: "linear-gradient(135deg, rgba(20, 20, 24, 0.68) 0%, rgba(150, 12, 20, 0.55) 100%)",
       svg: '<svg viewBox="0 0 260 120"><text x="130" y="74" text-anchor="middle" fill="#e50914" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="44" letter-spacing="3">NETFLIX</text></svg>'
     }
   ];
 
   var SECONDARY_APPS = [
     {
+      id: "tizenbrew",
+      name: "TizenBrew",
+      appId: "tizenbrew",
+      bg: "linear-gradient(135deg, rgba(14, 165, 233, 0.55) 0%, rgba(3, 105, 161, 0.62) 100%)",
+      svg: '<svg viewBox="0 0 280 120"><rect x="46" y="38" width="44" height="48" rx="8" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M90 48 H100 C106 48 106 72 100 72 H90" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M46 38 Q56 24 68 32 Q80 22 90 38" fill="#fbbf24"/><text x="184" y="70" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="28">TizenBrew</text></svg>'
+    },
+    {
+      id: "sonyliv",
+      name: "SonyLIV",
+      appId: "3201611011056",
+      bg: "linear-gradient(135deg, rgba(12, 13, 20, 0.68) 0%, rgba(49, 46, 129, 0.58) 100%)",
+      svg: '<svg viewBox="0 0 280 120"><text x="98" y="72" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="700" font-size="34">SONY</text><rect x="156" y="34" width="76" height="52" rx="12" fill="url(#livg)"/><defs><linearGradient id="livg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><text x="194" y="71" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="30">LIV</text></svg>'
+    },
+    {
       id: "prime-video",
       name: "Prime Video",
       appId: "3201512006785",
-      bg: "linear-gradient(135deg, #001a2e 0%, #004e89 100%)",
+      bg: "linear-gradient(135deg, rgba(0, 26, 46, 0.68) 0%, rgba(0, 114, 206, 0.55) 100%)",
       svg: '<svg viewBox="0 0 280 120"><text x="140" y="64" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="34">prime video</text><path d="M84 78 Q140 100 196 78" stroke="#00a8e1" stroke-width="6" stroke-linecap="round" fill="none"/><polygon points="190,72 204,78 192,88" fill="#00a8e1"/></svg>'
     },
     {
       id: "apple-tv",
       name: "Apple TV+",
       appId: "3201807016597",
-      bg: "linear-gradient(135deg, #18181b 0%, #27272a 100%)",
+      bg: "linear-gradient(135deg, rgba(24, 24, 27, 0.68) 0%, rgba(63, 63, 70, 0.55) 100%)",
       svg: '<svg viewBox="0 0 280 120"><text x="140" y="74" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="700" font-size="44" letter-spacing="-1">tv+</text></svg>'
-    },
-    {
-      id: "sonyliv",
-      name: "SonyLIV",
-      appId: "3201611011056",
-      bg: "linear-gradient(135deg, #0c0d14 0%, #1e1b4b 100%)",
-      svg: '<svg viewBox="0 0 280 120"><text x="98" y="72" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-weight="700" font-size="34">SONY</text><rect x="156" y="34" width="76" height="52" rx="12" fill="url(#livg)"/><defs><linearGradient id="livg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><text x="194" y="71" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="30">LIV</text></svg>'
     },
     {
       id: "zee5",
       name: "ZEE5",
       appId: "3201805016311",
-      bg: "linear-gradient(135deg, #160c28 0%, #2d144d 100%)",
+      bg: "linear-gradient(135deg, rgba(22, 12, 40, 0.68) 0%, rgba(91, 33, 182, 0.52) 100%)",
       svg: '<svg viewBox="0 0 280 120"><circle cx="140" cy="60" r="42" fill="none" stroke="#c084fc" stroke-width="4"/><text x="140" y="72" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="34" letter-spacing="1">ZEE5</text></svg>'
     },
     {
-      id: "mx-player",
-      name: "MX Player",
-      appId: "3201909019271",
-      bg: "linear-gradient(135deg, #003b8e 0%, #0077ff 100%)",
-      svg: '<svg viewBox="0 0 280 120"><circle cx="84" cy="60" r="28" fill="#ffffff"/><polygon points="77,47 77,73 99,60" fill="#0077ff"/><text x="168" y="72" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="34">MX</text></svg>'
-    },
-    {
-      id: "discovery-plus",
-      name: "Discovery+",
-      appId: "3202003020321",
-      bg: "linear-gradient(135deg, #09203f 0%, #1d4ed8 100%)",
-      svg: '<svg viewBox="0 0 280 120"><text x="140" y="70" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="32">discovery<tspan fill="#38bdf8">+</tspan></text></svg>'
-    },
-    {
-      id: "crunchyroll",
-      name: "Crunchyroll",
-      appId: "3202203026841",
-      bg: "linear-gradient(135deg, #f47521 0%, #d9531e 100%)",
-      svg: '<svg viewBox="0 0 280 120"><circle cx="62" cy="60" r="24" fill="#ffffff"/><circle cx="66" cy="60" r="15" fill="#f47521"/><circle cx="71" cy="56" r="5" fill="#ffffff"/><text x="174" y="69" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="27">Crunchyroll</text></svg>'
-    },
-    {
-      id: "plex",
-      name: "Plex",
-      appId: "3201512006963",
-      bg: "linear-gradient(135deg, #18181b 0%, #27272a 100%)",
-      svg: '<svg viewBox="0 0 280 120"><text x="122" y="74" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="42">plex</text><polygon points="172,40 198,60 172,80 184,60" fill="#e5a00d"/></svg>'
-    },
-    {
-      id: "vlc",
-      name: "VLC Player",
-      appId: "vlc.media.player",
-      bg: "linear-gradient(135deg, #27272a 0%, #3f3f46 100%)",
-      svg: '<svg viewBox="0 0 280 120"><polygon points="84,26 60,92 108,92" fill="#f97316"/><rect x="69" y="54" width="30" height="10" fill="#ffffff"/><rect x="62" y="74" width="44" height="10" fill="#ffffff"/><text x="176" y="72" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="38">VLC</text></svg>'
+      id: "gallery",
+      name: "Gallery",
+      appId: "com.samsung.tv.gallery",
+      bg: "linear-gradient(135deg, rgba(219, 39, 119, 0.58) 0%, rgba(147, 51, 234, 0.55) 100%)",
+      svg: '<svg viewBox="0 0 280 120"><circle cx="76" cy="44" r="10" fill="#fb923c"/><circle cx="92" cy="54" r="10" fill="#facc15"/><circle cx="86" cy="72" r="10" fill="#f472b6"/><circle cx="66" cy="72" r="10" fill="#fde047"/><circle cx="60" cy="54" r="10" fill="#fb7185"/><circle cx="76" cy="60" r="7" fill="#ffffff"/><text x="176" y="70" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="32">Gallery</text></svg>'
     },
     {
       id: "browser",
-      name: "Web Browser",
+      name: "Internet",
       appId: "org.tizen.browser",
-      bg: "linear-gradient(135deg, #0f172a 0%, #0ea5e9 100%)",
-      svg: '<svg viewBox="0 0 280 120"><circle cx="84" cy="60" r="28" fill="none" stroke="#ffffff" stroke-width="5"/><ellipse cx="84" cy="60" rx="13" ry="28" fill="none" stroke="#ffffff" stroke-width="4"/><line x1="56" y1="60" x2="112" y2="60" stroke="#ffffff" stroke-width="4"/><text x="178" y="69" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="700" font-size="28">Browser</text></svg>'
+      bg: "linear-gradient(135deg, rgba(79, 70, 229, 0.58) 0%, rgba(14, 165, 233, 0.55) 100%)",
+      svg: '<svg viewBox="0 0 280 120"><circle cx="78" cy="60" r="28" fill="none" stroke="#ffffff" stroke-width="5"/><ellipse cx="78" cy="60" rx="13" ry="28" fill="none" stroke="#ffffff" stroke-width="4"/><line x1="50" y1="60" x2="106" y2="60" stroke="#ffffff" stroke-width="4"/><text x="176" y="70" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="30">Internet</text></svg>'
     }
   ];
 
@@ -135,6 +114,7 @@
     userName: "ABHIBRAR",
     bgIndex: 0,
     rotateSec: 25,
+    wpSource: "online",
     customIds: {}
   };
 
@@ -161,6 +141,7 @@
           userName: parsed.userName || DEFAULT_SETTINGS.userName,
           bgIndex: typeof parsed.bgIndex === "number" ? parsed.bgIndex % WALLPAPERS.length : 0,
           rotateSec: typeof parsed.rotateSec === "number" ? parsed.rotateSec : 25,
+          wpSource: parsed.wpSource || "online",
           customIds: parsed.customIds || {}
         };
       }
@@ -230,27 +211,66 @@
     }
   }
 
+  var onlineWallpapers = [];
+
+  function loadOnlineWallpapers(done) {
+    if (onlineWallpapers.length) { done(); return; }
+    var apiUrl = "https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=Category:Featured_pictures_of_landscapes&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1920&format=json&origin=*";
+    web(apiUrl, function (data) {
+      if (data && data.query && data.query.pages) {
+        var keys = Object.keys(data.query.pages);
+        for (var i = 0; i < keys.length; i++) {
+          var info = data.query.pages[keys[i]].imageinfo;
+          if (info && info[0] && info[0].thumburl) {
+            onlineWallpapers.push(info[0].thumburl);
+          }
+        }
+        onlineWallpapers.sort(function () { return 0.5 - Math.random(); });
+      }
+      done();
+    }, done);
+  }
+
   function applyWallpaper(idx, announce) {
     state.settings.bgIndex = ((idx % WALLPAPERS.length) + WALLPAPERS.length) % WALLPAPERS.length;
     saveSettings();
     var wp = WALLPAPERS[state.settings.bgIndex];
     updateSystemStatus();
+
     function show(css) {
       var nextKey = state.activeBgLayer === "a" ? "b" : "a";
-      var nextEl = document.getElementById("bg-" + nextKey), currEl = document.getElementById("bg-" + state.activeBgLayer);
+      var nextEl = document.getElementById("bg-" + nextKey);
+      var currEl = document.getElementById("bg-" + state.activeBgLayer);
       nextEl.style.backgroundImage = css;
-      nextEl.classList.add("active"); currEl.classList.remove("active");
+      nextEl.classList.add("active");
+      currEl.classList.remove("active");
       state.activeBgLayer = nextKey;
     }
-    // A new photo from the internet; your own wallpaper if the net fails.
-    var themes = ["horse", "landscape", "house", "food", "wildlife", "galaxy", "sportscar", "flowers", "mountains", "ocean", "architecture", "birds", "waterfall", "hotairballoon"];
-    applyWallpaper.n = (applyWallpaper.n || 0) + 1;
-    var url = "https://loremflickr.com/1920/1080/" + themes[applyWallpaper.n % themes.length] + "?lock=" + Math.floor(Math.random() * 100000), img = new Image(), backup = false;
+
+    if (state.settings.wpSource === "local") {
+      show("url('" + wp.file + "'), " + wp.fallback);
+      if (announce) showToast("Wallpaper: " + wp.name);
+      return;
+    }
+
     var ticket = applyWallpaper.ticket = (applyWallpaper.ticket || 0) + 1;
-    img.onload = function () { if (ticket === applyWallpaper.ticket) show("url('" + img.src + "')"); };
-    img.onerror = function () { if (!backup) { backup = true; img.src = "https://picsum.photos/1920/1080?random=" + Date.now(); return; } if (ticket === applyWallpaper.ticket) show("url('" + wp.file + "'), " + wp.fallback); };
-    img.src = url;
-    if (announce) showToast("Loading a new wallpaper...");
+    loadOnlineWallpapers(function () {
+      if (!onlineWallpapers.length) {
+        if (ticket === applyWallpaper.ticket) show("url('" + wp.file + "'), " + wp.fallback);
+        return;
+      }
+      applyWallpaper.n = (applyWallpaper.n || 0) + 1;
+      var url = onlineWallpapers[applyWallpaper.n % onlineWallpapers.length];
+      var img = new Image();
+      img.onload = function () {
+        if (ticket === applyWallpaper.ticket) show("url('" + url + "')");
+      };
+      img.onerror = function () {
+        if (ticket === applyWallpaper.ticket) show("url('" + wp.file + "'), " + wp.fallback);
+      };
+      img.src = url;
+    });
+    if (announce) showToast("Loading HD landscape wallpaper...");
   }
 
   function resetWallpaperTimer() {
@@ -326,28 +346,32 @@
       setHeroTitle(names[state.index] || "ABHIBRAR TV");
     } else if (state.section === "dock") {
       track.style.transform = "translate3d(0, 0, 0)";
-      setHeroTitle(FAVORITE_APPS[state.index].name);
+      if (FAVORITE_APPS[state.index]) setHeroTitle(FAVORITE_APPS[state.index].name);
     } else if (state.section === "grid") {
       var row = Math.floor(state.index / GRID_COLS);
       var offset = 290 + row * 256;
       track.style.transform = "translate3d(0, -" + offset + "px, 0)";
-      setHeroTitle(SECONDARY_APPS[state.index].name);
+      if (SECONDARY_APPS[state.index]) setHeroTitle(SECONDARY_APPS[state.index].name);
     }
   }
 
   function launchTizenApp(app) {
     if (app.id === "mystore") { openStore(); return; }
-    try { localStorage.setItem("recent", app.id); } catch (x) {}
-    setTimeout(recentFirst, 1500);
-    var id = state.settings.customIds[app.id] || realId(app) || (tvReady ? "" : app.appId);
+    var id = state.settings.customIds[app.id] || realId(app) || app.appId;
     if (tvReady && !id) { showToast(app.name + " not found. Use Fix apps to link it."); return; }
-    if (tvReady) { showToast("Opening " + app.name + "..."); ask("/launch?id=" + encodeURIComponent(id), function () {}, function (j) { showToast(app.name + " did not open" + (j && j.error ? ": " + j.error : "")); }); return; }
+    if (tvReady) {
+      showToast("Opening " + app.name + "...");
+      ask("/launch?id=" + encodeURIComponent(id), function () {}, function (j) {
+        showToast(app.name + " did not open" + (j && j.error ? ": " + j.error : ""));
+      });
+      return;
+    }
     try {
       if (window.tizen && tizen.application) {
         tizen.application.launch(id, function () {
           showToast("Launching " + app.name + "...");
         }, function () {
-          showToast(app.name + " not installed or App ID differs (check Settings)");
+          showToast(app.name + " not installed or App ID differs (check Fix apps)");
         });
         return;
       }
@@ -374,8 +398,28 @@
     return [
       {
         label: "Next Wallpaper",
-        value: WALLPAPERS[state.settings.bgIndex].name + " (" + (state.settings.bgIndex + 1) + "/8)",
+        value: state.settings.wpSource === "local"
+          ? WALLPAPERS[state.settings.bgIndex].name + " (" + (state.settings.bgIndex + 1) + "/8)"
+          : "Load New HD Photo",
         action: function () { applyWallpaper(state.settings.bgIndex + 1, false); renderSettingsModal(); }
+      },
+      {
+        label: "Wallpaper Source",
+        value: state.settings.wpSource === "local" ? "My Local (bg1-bg8)" : "Online HD Landscapes",
+        action: function () {
+          state.settings.wpSource = state.settings.wpSource === "local" ? "online" : "local";
+          saveSettings();
+          applyWallpaper(state.settings.bgIndex, true);
+          renderSettingsModal();
+        }
+      },
+      {
+        label: "Photo Frame Mode",
+        value: "Start Now (Green Key)",
+        action: function () {
+          closeModals();
+          startPhotoFrame();
+        }
       },
       {
         label: "Auto-Rotate Wallpapers",
@@ -576,6 +620,7 @@
   function registerTizenKeys() {
     try {
       if (window.tizen && tizen.tvinputdevice) {
+        tizen.tvinputdevice.registerKey("ColorF1Green");
         tizen.tvinputdevice.registerKey("ColorF3Blue");
       }
     } catch (e) {}
@@ -606,7 +651,7 @@
     x.onerror = x.ontimeout = fail; x.send();
   }
   function norm(n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^webbrowser$/, "internet").replace(/^hotstar$/, "jiohotstar").replace(/^tvplus$/, "samsungtvplus"); }
-  var MATCH = { samsungtvplus: /tv ?plus/i, youtube: /^youtube$/i, jiohotstar: /hotstar/i, spotify: /^spotify/i, applemusic: /^apple ?music/i, netflix: /^netflix$/i, primevideo: /prime ?video/i, appletv: /^apple ?tv/i, sonyliv: /sony ?liv/i, zee5: /zee ?5/i, mxplayer: /^mx ?player/i, discovery: /^discovery/i, crunchyroll: /crunchyroll/i, plex: /^plex$/i, vlcplayer: /^vlc/i, internet: /^(internet|web ?browser|browser)$/i };
+  var MATCH = { samsungtvplus: /tv ?plus/i, youtube: /^youtube$/i, jiohotstar: /hotstar/i, spotify: /^spotify/i, applemusic: /^apple ?music/i, netflix: /^netflix$/i, primevideo: /prime ?video/i, appletv: /^apple ?tv/i, sonyliv: /sony ?liv/i, zee5: /zee ?5/i, tizenbrew: /tizenbrew/i, gallery: /^gallery$/i, internet: /^(internet|web ?browser|browser)$/i };
   function realId(app) {
     var re = MATCH[norm(app.name)];
     var hit = tvApps.filter(function (a) { return re ? re.test(a.name.trim()) || (re.source === "tv ?plus" && /tv[-_.]?plus/i.test(a.id)) : norm(a.name) === norm(app.name); });
@@ -628,10 +673,10 @@
       if (shown[a.id] === false || ids[a.id] || seen[norm(a.name)] || !(shown[a.id] || USER.test(a.name) || (installed && !JUNK.test(a.name)))) return;
       seen[norm(a.name)] = 1;
       var name = a.name.replace(/[<>&"]/g, "");
-      SECONDARY_APPS.push({ id: "tv_" + a.id, name: name, appId: a.id, bg: "linear-gradient(135deg,#4f46e5,#db2777)",
+      SECONDARY_APPS.push({ id: "tv_" + a.id, name: name, appId: a.id, bg: "linear-gradient(135deg, rgba(79, 70, 229, 0.58), rgba(219, 39, 119, 0.55))",
         svg: a.icon ? '<img alt="" style="max-width:100%;max-height:100%" title="' + name + '" onerror="this.parentNode.textContent=this.title" src="' + API + "/icon?id=" + encodeURIComponent(a.id) + '">' : '<span style="font-size:30px;font-weight:700">' + name + "</span>" });
     });
-    SECONDARY_APPS.push({ id: "mystore", name: "My Store", bg: "linear-gradient(135deg,#f59e0b,#ef4444)", svg: '<span style="font-size:44px;font-weight:700;color:#fff">My Store</span>' });
+    SECONDARY_APPS.push({ id: "mystore", name: "My Store", bg: "linear-gradient(135deg, rgba(245, 158, 11, 0.62), rgba(239, 68, 68, 0.58))", svg: '<span style="font-size:44px;font-weight:700;color:#fff">My Store</span>' });
     [FAVORITE_APPS, SECONDARY_APPS].forEach(function (list) { for (var n = list.length - 1; n >= 0; n--) { var id = state.settings.customIds[list[n].id] || realId(list[n]); if (id && shown[id] === false) list.splice(n, 1); } });
     state.index = 0; renderApps(); updateFocus();
   }
@@ -649,7 +694,6 @@
       function () { setTimeout(function () { connect(n + 1); }, n < 20 ? 1000 : 5000); });
   }
   connect(0);
-  setInterval(function () { if (Date.now() - idle > 5000) applyWallpaper(state.settings.bgIndex + 1, false); }, 15000);
   document.addEventListener("keydown", function (e) {
     var open = document.querySelector(".modal-backdrop:not(.hidden)");
     if (e.keyCode === 10009 && !open && !picker) { e.preventDefault(); e.stopImmediatePropagation(); fixing = false; state.section = "dock"; state.index = 0; updateFocus(); }
@@ -692,22 +736,28 @@
     try { var v = localStorage.getItem("fix_" + a.id); if (v) state.settings.customIds[a.id] = v; } catch (x) {}
   });
 
-  // ---- Recent app first ----
-  function recentFirst() {
-    var id; try { id = localStorage.getItem("recent"); } catch (x) {}
-    [FAVORITE_APPS, SECONDARY_APPS].forEach(function (list) {
-      for (var n = 1; n < list.length; n++) if (list[n].id === id) {
-        list.unshift(list.splice(n, 1)[0]);
-        if (state.section === (list === FAVORITE_APPS ? "dock" : "grid")) state.index = 0;
-        renderApps(); updateFocus(); return;
-      }
-    });
+  // ---- Instant Photo Frame / Zen Mode (Apple TV Aerial style) ----
+  function startPhotoFrame() {
+    idle = Date.now() - 130000;
+    document.body.classList.add("saving");
+    if (saver) {
+      saver.innerHTML = "<b>" + document.getElementById("clock-time").textContent + "</b><span></span>";
+      saver.lastChild.textContent = document.getElementById("clock-date").textContent + (weatherText ? "  \u00b7  " + weatherText : "");
+    }
   }
-  recentFirst(); setTimeout(recentFirst, 4000);
+  window.addEventListener("keydown", function (e) {
+    if ((e.keyCode === 404 || e.keyCode === 90) && !state.activeModal && !picker) {
+      e.preventDefault();
+      startPhotoFrame();
+    }
+  });
+
   function box(cls, parent) { var d = document.createElement("div"); d.className = cls; parent.appendChild(d); return d; }
-  function web(url, ok) {
+  function web(url, ok, fail) {
     var x = new XMLHttpRequest(); x.open("GET", url); x.timeout = 8000;
-    x.onload = function () { try { ok(JSON.parse(x.responseText)); } catch (e) {} }; x.send();
+    x.onload = function () { try { ok(JSON.parse(x.responseText)); } catch (e) { if (fail) fail(); } };
+    x.onerror = x.ontimeout = function () { if (fail) fail(); };
+    x.send();
   }
   // ---- Weather (city comes from the internet connection) and a thought for the day ----
   var head = document.querySelector(".brand-clock"), sky = box("weather", head), thought = box("thought", head);
@@ -740,20 +790,11 @@
   var hi = box("welcome", stage); hi.innerHTML = '<i></i><i></i><i></i><small>ABHIBRAR TV OS</small><b>Welcome</b><span>Powered by Abhibrar</span><u></u>';
   setTimeout(function () { hi.parentNode.removeChild(hi); }, 4200);
 
+  // Keep crisp inline SVG logos intact; never overwrite them with TV pinwheel icons
   function setLogo(card, app) {
-    var tries = ["logo-" + app.name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".png"];
-    // The first screen is drawn before the TV list exists.
-    if (tvApps && tvApps.length) {
-      var id = state.settings.customIds[app.id] || realId(app) || app.appId;
-      if (tvApps.some(function (a) { return a.id === id && a.icon; })) tries.push(API + "/icon?id=" + encodeURIComponent(id));
-    }
-    (function next() {
-      if (!tries.length) return;
-      var img = new Image();
-      img.onload = function () { img.style.cssText = "width:100%;height:100%;object-fit:contain"; var w = card.firstChild; w.style.cssText = "width:100%;height:100%"; w.innerHTML = ""; w.appendChild(img); };
-      img.onerror = next; img.src = tries.shift();
-    })();
+    if (app.svg && app.svg.indexOf("<svg") !== -1) return;
   }
+
   // ---- Add or block apps ----
   function list(title, items, run, at) {
     var el = document.createElement("div"); el.className = "picker"; document.getElementById("tv-stage").appendChild(el);
