@@ -1,9 +1,9 @@
 {
   "name": "saaf-home-launcher",
-  "version": "5.0.0",
-  "description": "Apple TV style launcher for TizenBrew",
+  "version": "6.0.0",
+  "description": "ABHIBRAR TV OS for TizenBrew",
   "packageType": "app",
-  "appName": "Saaf Home",
+  "appName": "ABHIBRAR TV OS",
   "appPath": "index.html",
   "serviceFile": "service.js",
   "keys": []

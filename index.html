@@ -1,171 +1,108 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><title>Saaf Home</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Outfit:300,500,700">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html{font-size:.8333vw}
-body{width:100vw;height:100vh;overflow:hidden;background:#06070b;color:#fff;font-family:Outfit,sans-serif}
-.full{position:absolute;left:0;top:0;width:100%;height:100%}
-.bg{background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
-#shade{background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0) 35%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.88))}
-#head{position:absolute;left:8rem;top:3rem}
-#hello{font-size:1.6rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
-#clock{font-size:11rem;font-weight:300;line-height:1.1}#clock small{font-size:2.6rem;margin-left:1rem;font-weight:500}
-#date{font-size:1.8rem;letter-spacing:.2em;text-transform:uppercase}
-#pills{position:absolute;right:6rem;top:3.5rem;display:flex}
-.pill{margin-left:1.2rem;height:4rem;line-height:4rem;padding:0 2rem;border-radius:2rem;font-size:1.5rem;font-weight:500;background:rgba(10,12,18,.6);white-space:nowrap}
-.pill.on{background:#fff;color:#0b0d12}
-#title{position:absolute;left:8rem;top:29rem;font-size:5.6rem;font-weight:500;white-space:nowrap;text-shadow:0 .3rem 1.5rem rgba(0,0,0,.8)}
-#sub{position:absolute;left:8.2rem;top:36.2rem;font-size:1.6rem;opacity:.75}
-#dock{position:absolute;left:6rem;top:38.8rem;width:108rem;height:13.4rem;border-radius:2.6rem;background:rgba(8,10,16,.55);border:1px solid rgba(255,255,255,.14)}
-.row{position:absolute;left:8rem;height:10.7rem;white-space:nowrap;transition:transform .2s ease-out;will-change:transform}
-#r0{top:40.2rem}#r1{top:55.2rem}
-.card{position:absolute;top:0;width:19rem;height:10.7rem;transition:transform .16s ease-out;will-change:transform}
-.face{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:1.4rem;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.3rem;font-weight:700;white-space:normal;text-align:center;padding:0 1rem}
-.face img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#f4f6fa}
-.card:after{content:'';position:absolute;left:-.45rem;top:-.45rem;right:-.45rem;bottom:-.45rem;border:.3rem solid #fff;border-radius:1.8rem;opacity:0}
-.card.on{transform:translate3d(0,-.6rem,0) scale(1.1);z-index:2}.card.on:after{opacity:1}
-#menu{background:rgba(4,5,9,.9);display:none;z-index:5;text-align:center;padding-top:10rem}
-#menu h3{font-size:3.2rem;font-weight:500;margin-bottom:2.5rem}
-#menu .pill{width:44rem;margin:0 auto 1.1rem}
-</style></head><body>
-<div class="full bg" id="b0"></div><div class="full bg" id="b1"></div><div class="full" id="shade"></div>
-<div id="head"><div id="hello"></div><div id="clock"></div><div id="date"></div></div>
-<div id="pills"></div><div id="title"></div><div id="sub"></div>
-<div id="dock"></div><div class="row" id="r0"></div><div class="row" id="r1"></div>
-<div class="full" id="menu"></div>
-<script>
-var API='http://127.0.0.1:8095',STEP=21.25;
-var DOCK=[/tv ?plus/i,/hotstar/i,/^youtube$/i,/spotify/i,/apple ?music/i];
-var KEEP=/^(samsung tv plus|tv plus|jiohotstar|hotstar|youtube|youtube kids|spotify.*|apple music|apple tv|netflix|prime video|internet|browser|tizenbrew|tizentube|gallery|zee5|sony ?liv|jiocinema|jiotv.*|mx player.*|plex|jellyfin|apps)$/i;
-var cfg={dock:null,hide:[],all:0,h24:0};
-try{var c=JSON.parse(localStorage.getItem('saaf7'));if(c)for(var k in c)cfg[k]=c[k]}catch(e){}
-function save(){try{localStorage.setItem('saaf7',JSON.stringify(cfg))}catch(e){}}
-function $(id){return document.getElementById(id)}
-var apps=[],rows=[[],[],[]],pos=[0,0,0],r=0,edit=false,menu=null,m=0,info='',note='Loading apps…',edited=0;
-function el(tag,cls,text,box){var d=document.createElement(tag);d.className=cls;if(text)d.textContent=text;box.appendChild(d);return d}
-function byId(id){for(var n=0;n<apps.length;n++)if(apps[n].id===id)return apps[n]}
-function split(){
-  if(!apps.length)return [[],[]];
-  if(!cfg.dock)cfg.dock=DOCK.map(function(x){var a=apps.filter(function(a){return x.test(a.name)})[0];return a&&a.id}).filter(Boolean);
-  var dock=cfg.dock.map(byId).filter(Boolean).slice(0,5),seen={};
-  dock.forEach(function(a){seen[a.name.toLowerCase()]=1});
-  var rest=apps.filter(function(a){
-    var n=a.name.toLowerCase();
-    if(seen[n]||cfg.hide.indexOf(a.id)>=0||!(cfg.all||KEEP.test(a.name)))return false;
-    seen[n]=1;return true;
-  });
-  return [dock,rest];
-}
-function card(a,box,x){
-  var d=el('div','card','',box);d.style.left=(x*STEP)+'rem';
-  var f=el('div','face',a.name,d),h=0;
-  for(var n=0;n<a.name.length;n++)h=(h*31+a.name.charCodeAt(n))%360;
-  f.style.background='linear-gradient(135deg,hsl('+h+',65%,48%),hsl('+((h+50)%360)+',70%,26%))';
-  var tries=[];if(!cfg.all)tries.push('logo-'+a.name.toLowerCase().replace(/[^a-z0-9]/g,'')+'.png');
-  if(a.icon)tries.push(a.icon);
-  (function next(){
-    if(!tries.length)return;
-    var g=new Image();g.onload=function(){f.textContent='';f.appendChild(g)};g.onerror=next;g.src=tries.shift();
-  })();
-  return d;
-}
-function build(){
-  var keep=cur()&&cur().app&&cur().app.id,s=split();
-  [0,1].forEach(function(k){
-    var box=$('r'+k);box.innerHTML='';
-    rows[k]=s[k].map(function(a,x){return{el:card(a,box,x),app:a}});
-  });
-  $('dock').style.display=rows[0].length?'block':'none';
-  pills();
-  for(var k=0;k<2;k++)rows[k].forEach(function(x,n){if(x.app.id===keep){r=k;pos[k]=n}});
-  if(!rows[r].length)r=rows[0].length?0:rows[1].length?1:2;
-  show();
-}
-function pills(){
-  var box=$('pills');box.innerHTML='';
-  if(info)el('div','pill',info,box);
-  rows[2]=[[edit?'✓ Done':'✎ Edit',function(){edit=!edit;pills();show()}],['⤓ Store',store],['⚙ Settings',settings]]
-    .map(function(p){return{el:el('div','pill',p[0],box),name:p[0],act:p[1]}});
-}
-var lit;
-function cur(){return rows[r][pos[r]]}
-function show(){
-  if(lit)lit.classList.remove('on');
-  for(var k=0;k<3;k++)pos[k]=Math.max(0,Math.min(pos[k],rows[k].length-1));
-  var x=cur();
-  if(!x){$('title').textContent='';$('sub').textContent=note;return}
-  lit=x.el;lit.classList.add('on');
-  if(r<2){$('r'+r).style.transform='translate3d('+(-Math.max(0,pos[r]-4)*STEP)+'rem,0,0)'}
-  $('title').textContent=x.app?x.app.name:x.name;
-  $('sub').textContent=edit&&x.app?'Press OK to move or hide this app':r===1?(pos[1]+1)+' of '+rows[1].length+' apps':'';
-}
-function ask(path,ok,fail){
-  var x=new XMLHttpRequest();x.open('GET',API+path);x.timeout=8000;
-  x.onload=function(){var j;try{j=JSON.parse(x.responseText)}catch(e){return fail()}j.ok?ok(j):fail(j)};
-  x.onerror=x.ontimeout=function(){fail()};x.send();
-}
-function launch(a){
-  $('sub').textContent='Opening…';
-  ask('/launch?id='+encodeURIComponent(a.id),function(){},function(j){$('sub').textContent='Could not open'+(j&&j.error?': '+j.error:'')});
-}
-function store(){var s=apps.filter(function(a){return /^(apps|samsung apps)$/i.test(a.name)})[0];if(s)launch(s);else $('sub').textContent='Press Home → Apps'}
-function open(title,list){
-  var box=$('menu');box.innerHTML='';el('h3','',title,box);box.style.display='block';
-  menu=list.map(function(p){return{el:el('div','pill',p[0],box),act:p[1]}});m=0;pick(0);
-}
-function pick(d){menu[m].el.classList.remove('on');m=(m+d+menu.length)%menu.length;menu[m].el.classList.add('on')}
-function shut(){menu=null;$('menu').style.display='none'}
-function done(){save();shut();build()}
-function change(a){
-  var p=cfg.dock.indexOf(a.id),list=[];
-  function move(d){var q=p+d;if(q>=0&&q<cfg.dock.length){cfg.dock[p]=cfg.dock[q];cfg.dock[q]=a.id}done()}
-  if(p>=0)list.push(['Move left',function(){move(-1)}],['Move right',function(){move(1)}],['Remove from dock',function(){cfg.dock.splice(p,1);done()}]);
-  else list.push([cfg.dock.length<5?'Add to dock':'Replace last dock app',function(){cfg.dock=cfg.dock.slice(0,4);cfg.dock.push(a.id);done()}],['Hide this app',function(){cfg.hide.push(a.id);done()}]);
-  list.push(['Close',shut]);open(a.name,list);
-}
-function settings(){
-  open('Settings',[
-    ['Apps shown: '+(cfg.all?'All':'Mine'),function(){cfg.all=cfg.all?0:1;done()}],
-    ['Clock: '+(cfg.h24?'24 hour':'12 hour'),function(){cfg.h24=cfg.h24?0:1;tick();done()}],
-    ['Next wallpaper',function(){shut();paper()}],
-    ['Reset',function(){cfg={dock:null,hide:[],all:0,h24:0};tick();done()}],
-    ['Close',shut]]);
-}
-function tick(){
-  var d=new Date(),h=d.getHours(),n=d.getMinutes();
-  $('hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Abhibrar';
-  $('clock').innerHTML=(cfg.h24?h:(h%12||12))+':'+(n<10?'0':'')+n+(cfg.h24?'':'<small>'+(h<12?'AM':'PM')+'</small>');
-  $('date').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];
-}
-var wp=Math.floor(Date.now()/300000)%8,side=0;
-function paper(){
-  var src='bg'+(wp+1)+'.jpg',g=new Image();wp=(wp+1)%8;
-  g.onload=function(){side=1-side;$('b'+side).style.backgroundImage='url('+src+')';$('b'+side).style.opacity=1;$('b'+(1-side)).style.opacity=0};
-  g.src=src;
-}
-function stats(){ask('/stats',function(j){var t=[];if(j.ram!=null)t.push('RAM '+j.ram+'%');if(j.disk!=null)t.push('Storage '+j.disk+'%');var v=t.join(' · ');if(v!==info){info=v;pills();show()}},function(){})}
-function load(n){
-  ask('/apps',function(j){
-    apps=j.apps.map(function(a){return{id:a.id,name:a.name,icon:a.icon?API+'/icon?id='+encodeURIComponent(a.id):''}}).sort(function(a,b){return a.name.localeCompare(b.name)});
-    r=0;build();stats();
-  },function(){
-    if(n<20)setTimeout(function(){load(n+1)},1000);
-    else{note='Could not load apps. Restart the TV and try again.';show()}
-  });
-}
-var last=0;
-document.addEventListener('keydown',function(e){
-  var k=e.keyCode,now=Date.now();
-  if(k>=37&&k<=40){e.preventDefault();if(now-last<90)return;last=now}
-  if(menu){if(k===38)pick(-1);else if(k===40)pick(1);else if(k===13)menu[m].act();else if(k===10009||k===27)shut();return}
-  if(k===37){pos[r]--;show()}
-  else if(k===39){pos[r]++;show()}
-  else if(k===38){if(r===1&&rows[0].length)r=0;else r=2;show()}
-  else if(k===40){if(r===2)r=rows[0].length?0:rows[1].length?1:2;else if(r===0&&rows[1].length)r=1;show()}
-  else if(k===13){var x=cur();if(!x)return;if(x.act)x.act();else if(edit)change(x.app);else launch(x.app)}
-  else if(k===10009)history.back();
-});
-tick();setInterval(tick,5000);paper();setInterval(paper,300000);setInterval(stats,60000);
-build();load(0);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0, user-scalable=no">
+  <title>ABHIBRAR TV OS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="tv-stage">
+    <!-- Double-buffered 60fps Wallpaper Layers -->
+    <div id="bg-a" class="bg-layer active"></div>
+    <div id="bg-b" class="bg-layer"></div>
+    <div class="bg-vignette"></div>
+
+    <!-- Main UI Shell -->
+    <div id="ui-shell">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="brand-clock">
+          <div id="greeting" class="greeting">GOOD EVENING, ABHIBRAR</div>
+          <div class="time-row">
+            <span id="clock-time" class="clock-time">6:41</span>
+            <span id="clock-ampm" class="clock-ampm">PM</span>
+            <span id="clock-date" class="clock-date">THURSDAY 31 DECEMBER</span>
+          </div>
+        </div>
+
+        <div class="top-pills" id="top-pills">
+          <button class="pill-btn focusable" data-section="top" data-index="0" data-action="inputs">
+            <svg viewBox="0 0 24 24" class="pill-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 18v3"/>
+            </svg>
+            <span>Inputs</span>
+          </button>
+
+          <button class="pill-btn focusable" data-section="top" data-index="1" data-action="wallpaper">
+            <svg viewBox="0 0 24 24" class="pill-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 20"/>
+            </svg>
+            <span id="sys-status-text">RAM 42% · BG 1/8</span>
+          </button>
+
+          <button class="pill-btn focusable" data-section="top" data-index="2" data-action="settings">
+            <svg viewBox="0 0 24 24" class="pill-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport for Dock + Secondary Grid (GPU translate3d) -->
+      <main id="content-viewport" class="content-viewport">
+        <div id="content-track" class="content-track">
+          <!-- Hero Focus Title -->
+          <div class="hero-spacer">
+            <div id="hero-title" class="hero-title">Samsung TV Plus</div>
+            <div id="hero-subtitle" class="hero-subtitle">Press OK to launch · Blue key or W to change wallpaper</div>
+          </div>
+
+          <!-- Row 1: Top Favorites Dock (6 Apps) -->
+          <section class="dock-container">
+            <div id="dock-row" class="dock-row"></div>
+          </section>
+
+          <!-- Row 2+: Top Video & Media Apps Grid -->
+          <section class="grid-section">
+            <div class="section-label">TOP VIDEO &amp; STREAMING APPS</div>
+            <div id="apps-grid" class="apps-grid"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <span class="modal-hint">Use Arrows + OK · Return/Esc to Close</span>
+        </div>
+        <div id="settings-list" class="settings-list"></div>
+      </div>
+    </div>
+
+    <!-- Inputs Modal -->
+    <div id="inputs-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>TV Inputs &amp; Sources</h2>
+          <span class="modal-hint">Return/Esc to Close</span>
+        </div>
+        <div id="inputs-list" class="settings-list"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
