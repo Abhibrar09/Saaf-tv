@@ -243,7 +243,7 @@
       state.activeBgLayer = nextKey;
     }
     // A new photo from the internet; your own wallpaper if the net fails.
-    var themes = ["sportscar", "food", "colorful", "supercar", "dessert", "neon"];
+    var themes = ["horse", "landscape", "house", "food", "wildlife", "galaxy", "sportscar", "flowers", "mountains", "ocean", "architecture", "birds", "waterfall", "hotairballoon"];
     applyWallpaper.n = (applyWallpaper.n || 0) + 1;
     var url = "https://loremflickr.com/1920/1080/" + themes[applyWallpaper.n % themes.length] + "?lock=" + Math.floor(Math.random() * 100000), img = new Image(), backup = false;
     var ticket = applyWallpaper.ticket = (applyWallpaper.ticket || 0) + 1;
@@ -272,9 +272,8 @@
     card.setAttribute("data-index", String(index));
     card.style.background = app.bg;
     card.innerHTML = '<div class="app-logo-wrap">' + app.svg + "</div>";
-    var logo = new Image();
-    logo.onload = function () { logo.style.cssText = "width:100%;height:100%;object-fit:contain"; var w = card.firstChild; w.innerHTML = ""; w.appendChild(logo); };
-    logo.src = "logo-" + app.name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".png";
+    card.setAttribute("data-app", app.id);
+    setLogo(card, app);
     card.addEventListener("click", function () {
       state.section = section;
       state.index = index;
@@ -360,7 +359,7 @@
     if (state.section === "top") {
       if (state.index === 0) { fixing = !fixing; showToast(fixing ? "Choose the card that opens the wrong app" : "Fix mode off"); }
       else if (state.index === 1) applyWallpaper(state.settings.bgIndex + 1, true);
-      else if (state.index === 2) openSettingsModal();
+      else if (state.index === 2) openMenu();
     } else if (fixing) {
       openPicker((state.section === "dock" ? FAVORITE_APPS : SECONDARY_APPS)[state.index]);
     } else if (state.section === "dock") {
@@ -607,16 +606,17 @@
     x.onerror = x.ontimeout = fail; x.send();
   }
   function norm(n) { return String(n).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^webbrowser$/, "internet").replace(/^hotstar$/, "jiohotstar").replace(/^tvplus$/, "samsungtvplus"); }
-  var MATCH = { samsungtvplus: /^(samsung )?tv ?plus$/i, youtube: /^youtube$/i, jiohotstar: /hotstar/i, spotify: /^spotify/i, applemusic: /^apple ?music/i, netflix: /^netflix$/i, primevideo: /prime ?video/i, appletv: /^apple ?tv/i, sonyliv: /sony ?liv/i, zee5: /zee ?5/i, mxplayer: /^mx ?player/i, discovery: /^discovery/i, crunchyroll: /crunchyroll/i, plex: /^plex$/i, vlcplayer: /^vlc/i, internet: /^(internet|web ?browser|browser)$/i };
+  var MATCH = { samsungtvplus: /tv ?plus/i, youtube: /^youtube$/i, jiohotstar: /hotstar/i, spotify: /^spotify/i, applemusic: /^apple ?music/i, netflix: /^netflix$/i, primevideo: /prime ?video/i, appletv: /^apple ?tv/i, sonyliv: /sony ?liv/i, zee5: /zee ?5/i, mxplayer: /^mx ?player/i, discovery: /^discovery/i, crunchyroll: /crunchyroll/i, plex: /^plex$/i, vlcplayer: /^vlc/i, internet: /^(internet|web ?browser|browser)$/i };
   function realId(app) {
     var re = MATCH[norm(app.name)];
-    var hit = tvApps.filter(function (a) { return re ? re.test(a.name.trim()) : norm(a.name) === norm(app.name); });
+    var hit = tvApps.filter(function (a) { return re ? re.test(a.name.trim()) || (re.source === "tv ?plus" && /tv[-_.]?plus/i.test(a.id)) : norm(a.name) === norm(app.name); });
     hit.sort(function (x, y) { return x.name.length - y.name.length; });
     return hit[0] && hit[0].id;
   }
   // Installed apps that are not already listed get added with the TV's own icon.
   var JUNK = /service|widget|popup|agent|daemon|component|provider|engine|sample|setup|guide|viewer|alert|^app$|^com\.|^org\./i;
   var USER = /^(apple tv|youtube kids|jiocinema|jiotv.*|tizenbrew|tizentube|gallery|jellyfin|apps)$/i;
+  var shown = {}; try { shown = JSON.parse(localStorage.getItem("shown")) || {}; } catch (x) {}
   function addMine() {
     var seen = {}, ids = {};
     for (var i = SECONDARY_APPS.length - 1; i >= 0; i--) {
@@ -625,14 +625,15 @@
     FAVORITE_APPS.concat(SECONDARY_APPS).forEach(function (a) { seen[norm(a.name)] = 1; var id = state.settings.customIds[a.id] || realId(a); if (id) ids[id] = 1; });
     tvApps.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (a) {
       var installed = /^[A-Za-z0-9]{10}\./.test(a.id) || /^\d{8,}$/.test(a.id);
-      if (ids[a.id] || seen[norm(a.name)] || !(USER.test(a.name) || (installed && !JUNK.test(a.name)))) return;
+      if (shown[a.id] === false || ids[a.id] || seen[norm(a.name)] || !(shown[a.id] || USER.test(a.name) || (installed && !JUNK.test(a.name)))) return;
       seen[norm(a.name)] = 1;
       var name = a.name.replace(/[<>&"]/g, "");
       SECONDARY_APPS.push({ id: "tv_" + a.id, name: name, appId: a.id, bg: "linear-gradient(135deg,#4f46e5,#db2777)",
         svg: a.icon ? '<img alt="" style="max-width:100%;max-height:100%" title="' + name + '" onerror="this.parentNode.textContent=this.title" src="' + API + "/icon?id=" + encodeURIComponent(a.id) + '">' : '<span style="font-size:30px;font-weight:700">' + name + "</span>" });
     });
     SECONDARY_APPS.push({ id: "mystore", name: "My Store", bg: "linear-gradient(135deg,#f59e0b,#ef4444)", svg: '<span style="font-size:44px;font-weight:700;color:#fff">My Store</span>' });
-    renderApps(); updateFocus();
+    [FAVORITE_APPS, SECONDARY_APPS].forEach(function (list) { for (var n = list.length - 1; n >= 0; n--) { var id = state.settings.customIds[list[n].id] || realId(list[n]); if (id && shown[id] === false) list.splice(n, 1); } });
+    state.index = 0; renderApps(); updateFocus();
   }
   function openStore() {
     var el = document.createElement("div"); el.className = "picker"; document.getElementById("tv-stage").appendChild(el);
@@ -645,10 +646,10 @@
   }
   function connect(n) {
     ask("/apps", function (j) { tvApps = j.apps; tvReady = true; addMine(); },
-      function () { if (n < 20) setTimeout(function () { connect(n + 1); }, 1000); });
+      function () { setTimeout(function () { connect(n + 1); }, n < 20 ? 1000 : 5000); });
   }
   connect(0);
-  setInterval(function () { applyWallpaper(state.settings.bgIndex + 1, false); }, 15000);
+  setInterval(function () { if (Date.now() - idle > 5000) applyWallpaper(state.settings.bgIndex + 1, false); }, 15000);
   document.addEventListener("keydown", function (e) {
     var open = document.querySelector(".modal-backdrop:not(.hidden)");
     if (e.keyCode === 10009 && !open && !picker) { e.preventDefault(); e.stopImmediatePropagation(); fixing = false; state.section = "dock"; state.index = 0; updateFocus(); }
@@ -736,6 +737,45 @@
     if (asleep) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   // ---- Welcome ----
-  var hi = box("welcome", stage); hi.textContent = "Welcome, Abhibrar";
-  setTimeout(function () { hi.parentNode.removeChild(hi); }, 2600);
+  var hi = box("welcome", stage); hi.innerHTML = '<i></i><i></i><i></i><small>ABHIBRAR TV OS</small><b>Welcome</b><span>Powered by Abhibrar</span><u></u>';
+  setTimeout(function () { hi.parentNode.removeChild(hi); }, 4200);
+
+  function setLogo(card, app) {
+    var tries = ["logo-" + app.name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".png"];
+    // The first screen is drawn before the TV list exists.
+    if (tvApps && tvApps.length) {
+      var id = state.settings.customIds[app.id] || realId(app) || app.appId;
+      if (tvApps.some(function (a) { return a.id === id && a.icon; })) tries.push(API + "/icon?id=" + encodeURIComponent(id));
+    }
+    (function next() {
+      if (!tries.length) return;
+      var img = new Image();
+      img.onload = function () { img.style.cssText = "width:100%;height:100%;object-fit:contain"; var w = card.firstChild; w.style.cssText = "width:100%;height:100%"; w.innerHTML = ""; w.appendChild(img); };
+      img.onerror = next; img.src = tries.shift();
+    })();
+  }
+  // ---- Add or block apps ----
+  function list(title, items, run, at) {
+    var el = document.createElement("div"); el.className = "picker"; document.getElementById("tv-stage").appendChild(el);
+    picker = { el: el, i: at || 0, title: title, list: items, run: run }; drawPicker();
+  }
+  function openMenu() {
+    list("Settings", [{ name: "Add or block apps", go: function () { manage(0); } }, { name: "Display settings", go: openSettingsModal }, { name: "Close", go: function () {} }], function (x) { x.go(); });
+  }
+  function manage(at) {
+    var cards = {};
+    FAVORITE_APPS.concat(SECONDARY_APPS).forEach(function (a) { var id = state.settings.customIds[a.id] || realId(a) || a.appId; if (id) cards[id] = 1; });
+    var items = tvApps.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
+      .filter(function (a) { return cards[a.id] || shown[a.id] !== undefined || !JUNK.test(a.name); })
+      .map(function (a) { var on = shown[a.id] === undefined ? !!cards[a.id] : shown[a.id]; return { name: (on ? "\u2713  " : "\u2715  ") + a.name, id: a.id, on: on }; });
+    items.unshift({ name: "Save and close" });
+    list("OK to add or block", items, function (x) {
+      if (!x.id) { location.reload(); return; }
+      shown[x.id] = !x.on;
+      try { localStorage.setItem("shown", JSON.stringify(shown)); } catch (e) {}
+      manage(items.indexOf(x));
+    }, at);
+  }
+  // Back must never leave the home screen
+  try { history.pushState(1, ""); window.addEventListener("popstate", function () { history.pushState(1, ""); }); } catch (x) {}
 })();

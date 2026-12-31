@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:ital,wght@1,600&family=Sora:wght@200;400;600&display=swap');
 * {
   box-sizing: border-box;
   margin: 0;
@@ -447,3 +448,40 @@ body.saving .saver{opacity:1}body.saving #ui-shell{opacity:0}
 .pill-btn.focused{background:#fff!important;color:#0b0d12!important}
 .hero-title{font-size:80px!important;font-weight:700!important}
 .section-label{font-size:24px!important;color:#7ee7ff!important}
+
+/* frosted glass without live blur, so it stays smooth */
+body,button,.picker{font-family:Outfit,sans-serif!important}
+.greeting{font-family:'Playfair Display',serif!important;font-style:italic;font-size:36px!important;text-transform:capitalize!important;letter-spacing:1px!important;color:#fff!important}
+.clock-time{color:#fff!important;font-weight:300!important;text-shadow:0 6px 24px rgba(0,0,0,.45)!important}
+.clock-ampm,.clock-date,.weather,.thought{color:rgba(255,255,255,.9)!important}
+.bg-vignette{background:linear-gradient(180deg,rgba(6,9,15,.4),rgba(6,9,15,0) 35%,rgba(5,7,12,.75))!important}
+.pill-btn,.dock-container,.hero-title,.hero-subtitle,.section-label,.modal-card{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;border:1px solid rgba(255,255,255,.34)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.28)!important}
+.pill-btn.focused{background:rgba(255,255,255,.95)!important}
+.hero-title,.hero-subtitle,.section-label{display:table;border-radius:30px;padding:6px 30px!important;color:#fff!important}
+.hero-title{font-size:64px!important;font-weight:500!important}
+.hero-subtitle,.section-label{font-size:22px!important;margin-top:10px}
+.section-label{margin-bottom:22px}
+.app-card.focused{transform:translate3d(0,-7px,0) scale(1.07)!important;box-shadow:0 0 0 4px #fff,0 14px 22px rgba(0,0,0,.45)!important}
+.app-card{transition:transform .12s ease-out!important}
+#content-track{transition:transform .18s ease-out!important}
+
+/* calmer colours, one clean typeface for the header */
+.greeting,.clock-time,.clock-ampm,.clock-date,.weather,.thought{font-family:Sora,sans-serif!important;color:#fff!important}
+.greeting{font-style:normal!important;font-weight:400!important;font-size:30px!important}
+.clock-time{font-weight:200!important;font-size:124px!important}
+.clock-ampm{font-weight:600!important}
+.app-card{background-color:#14161d}
+.welcome{flex-direction:column;background:radial-gradient(circle at 50% 45%,#232a44,#05060a 70%)!important;animation:bye 4.2s forwards!important}
+.welcome small,.welcome b,.welcome span{font-family:Sora,sans-serif;opacity:0;animation:rise .9s ease-out forwards;z-index:2}
+.welcome small{font-size:30px;letter-spacing:14px;animation-delay:.3s}
+.welcome b{font-size:170px;font-weight:200;margin:10px 0;animation-delay:.7s}
+.welcome span{font-size:28px;font-weight:400;opacity:0;animation-delay:1.3s}
+.welcome i{position:absolute;left:50%;top:50%;width:500px;height:500px;margin:-250px 0 0 -250px;border:2px solid rgba(255,255,255,.35);border-radius:50%;opacity:0;animation:ring 3s ease-out forwards}
+.welcome i:nth-child(2){animation-delay:.5s}.welcome i:nth-child(3){animation-delay:1s}
+.welcome u{position:absolute;left:760px;bottom:170px;width:400px;height:4px;border-radius:2px;background:#fff;transform-origin:left;animation:load 3.4s ease-in-out forwards}
+@keyframes rise{from{opacity:0;transform:translate3d(0,50px,0)}to{opacity:1;transform:none}}
+@keyframes ring{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* selected app: bigger, with a glass border */
+.app-card.focused{transform:translate3d(0,-10px,0) scale(1.15)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:0 0 0 9px rgba(255,255,255,.32),0 0 0 11px rgba(255,255,255,.7),0 20px 30px rgba(0,0,0,.5)!important}
