@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:ital,wght@1,600&family=Sora:wght@200;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:ital,wght@1,600&family=Sora:wght@200;400;600;700&display=swap');
 * {
   box-sizing: border-box;
   margin: 0;
@@ -25,7 +25,7 @@ html, body {
   background: #080b12;
 }
 
-/* Double-buffered 60fps wallpaper layers */
+/* Double-buffered wallpaper layers */
 .bg-layer {
   position: absolute;
   top: 0;
@@ -35,16 +35,22 @@ html, body {
   background-size: cover;
   background-position: center center;
   opacity: 0;
-  transform: translate3d(0, 0, 0) scale(1.02);
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.9s ease;
   z-index: 1;
 }
 
 .bg-layer.active {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
   z-index: 2;
+}
+
+/* Subtle slow zoom during Sleep / Photo Frame mode */
+body.saving .bg-layer.active {
+  animation: kenburns 26s ease-in-out infinite alternate;
+}
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 
 /* Smooth cinematic vignette so UI pops on every wallpaper */
@@ -55,8 +61,7 @@ html, body {
   width: 1920px;
   height: 1080px;
   z-index: 3;
-  background:
-    linear-gradient(180deg, rgba(6, 9, 15, 0.58) 0%, rgba(6, 9, 15, 0.14) 28%, rgba(6, 9, 15, 0.35) 56%, rgba(5, 7, 12, 0.88) 82%, rgba(5, 7, 12, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(6, 9, 15, 0.44), rgba(6, 9, 15, 0) 35%, rgba(5, 7, 12, 0.78));
   pointer-events: none;
 }
 
@@ -66,6 +71,7 @@ html, body {
   width: 1920px;
   height: 1080px;
   padding: 52px 84px 0 84px;
+  transition: opacity 0.6s ease;
 }
 
 /* Top Bar */
@@ -75,15 +81,42 @@ html, body {
   justify-content: space-between;
   position: relative;
   z-index: 20;
+  transition: opacity 0.2s ease;
+}
+
+body.in-grid .top-bar {
+  opacity: 0;
+}
+
+.greeting, .clock-time, .clock-ampm, .clock-date, .weather, .thought {
+  font-family: 'Sora', -apple-system, sans-serif;
+  color: #ffffff;
 }
 
 .greeting {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 3px;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 3.5px;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* Highlighted Name Badge (ABHIBRAR) */
+.user-highlight {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(168, 85, 247, 0.42));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 0 14px rgba(186, 230, 253, 0.85);
 }
 
 .time-row {
@@ -92,26 +125,45 @@ html, body {
 }
 
 .clock-time {
-  font-size: 72px;
-  font-weight: 300;
-  letter-spacing: -1.5px;
+  font-size: 152px;
+  font-weight: 200;
+  letter-spacing: -4px;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
 }
 
 .clock-ampm {
-  font-size: 26px;
+  font-size: 42px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
-  margin-left: 8px;
+  color: rgba(255, 255, 255, 0.92);
+  margin-left: 10px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 
 .clock-date {
-  font-size: 21px;
+  font-size: 27px;
   font-weight: 500;
   letter-spacing: 2.2px;
-  color: rgba(255, 255, 255, 0.78);
-  margin-left: 26px;
+  color: rgba(255, 255, 255, 0.9);
+  margin-left: 28px;
   text-transform: uppercase;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.weather {
+  font-size: 28px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 8px;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
+}
+
+.thought {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.84);
+  margin-top: 4px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 .top-pills {
@@ -127,16 +179,19 @@ html, body {
   padding: 0 24px;
   margin-left: 16px;
   border-radius: 999px;
-  background: rgba(15, 20, 32, 0.68);
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: 'Outfit', sans-serif;
   font-size: 19px;
   font-weight: 500;
   cursor: pointer;
   outline: none;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease;
-  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1.2, 0.36, 1), background-color 0.22s ease, color 0.22s ease;
 }
 
 .pill-icon {
@@ -149,7 +204,7 @@ html, body {
   background: rgba(255, 255, 255, 0.95);
   color: #0b0f18;
   border-color: #ffffff;
-  transform: translate3d(0, 0, 0) scale(1.07);
+  transform: translate3d(0, 0, 0) scale(1.08);
 }
 
 /* Content Track with GPU Vertical Scroll */
@@ -162,26 +217,35 @@ html, body {
 
 .content-track {
   transform: translate3d(0, 0, 0);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 /* Hero Focus Title */
 .hero-spacer {
-  padding-top: 390px;
+  padding-top: 340px;
   padding-bottom: 24px;
   padding-left: 8px;
 }
 
+.hero-title, .hero-subtitle, .section-label {
+  display: table;
+  border-radius: 30px;
+  padding: 6px 30px;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
 .hero-title {
-  font-size: 62px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 64px;
   font-weight: 500;
   letter-spacing: -0.8px;
-  color: #ffffff;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
   transform: translate3d(0, 0, 0);
-  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-title.switching {
@@ -190,17 +254,18 @@ html, body {
 }
 
 .hero-subtitle {
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.62);
-  margin-top: 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  margin-top: 10px;
   letter-spacing: 0.4px;
 }
 
 /* Main Favorites Dock */
 .dock-container {
-  background: rgba(12, 16, 26, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 34px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 30px rgba(0, 0, 0, 0.3);
+  border-radius: 46px;
   padding: 22px;
 }
 
@@ -210,61 +275,76 @@ html, body {
   align-items: center;
 }
 
+/* Colored Glass App Cards (tvOS Spring Animation) */
 .app-card {
   position: relative;
-  border-radius: 22px;
+  border-radius: 30px;
   overflow: hidden;
-  border: 3px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(20, 24, 36, 0.42);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42), 0 12px 24px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease;
 }
 
 .dock-row .app-card {
-  width: 266px;
-  height: 152px;
+  width: 316px;
+  height: 180px;
 }
 
 .app-card.focused {
-  transform: translate3d(0, -6px, 0) scale(1.09);
-  border-color: #ffffff;
+  transform: translate3d(0, -14px, 0) scale(1.13);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85),
+              0 28px 48px rgba(0, 0, 0, 0.65),
+              0 0 36px rgba(255, 255, 255, 0.22);
   z-index: 30;
 }
 
-.app-card::after {
+/* Specular glass sheen (uses top/right/bottom/left for 2021 Tizen compatibility) */
+.app-card::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
   right: 0;
   bottom: 0;
-  border-radius: 19px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 48%);
-  opacity: 0;
-  transition: opacity 0.22s ease;
+  left: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.65;
+  transition: opacity 0.25s ease;
   pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
 }
 
-.app-card.focused::after {
+.app-card.focused::before {
   opacity: 1;
 }
 
 .app-logo-wrap {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
 }
 
 .app-logo-wrap svg {
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   display: block;
 }
 
@@ -275,12 +355,11 @@ html, body {
 }
 
 .section-label {
-  font-size: 18px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: 2.6px;
-  color: rgba(255, 255, 255, 0.64);
   margin-bottom: 22px;
-  padding-left: 8px;
 }
 
 .apps-grid {
@@ -291,19 +370,19 @@ html, body {
 }
 
 .apps-grid .app-card {
-  width: 328px;
-  height: 182px;
+  width: 404px;
+  height: 228px;
   margin: 0 14px 28px 14px;
 }
 
-/* Modals (Settings & Inputs) */
+/* Modals (Settings & Picker) */
 .modal-backdrop {
   position: absolute;
   top: 0;
   left: 0;
   width: 1920px;
   height: 1080px;
-  background: rgba(5, 8, 14, 0.84);
+  background: rgba(5, 8, 14, 0.82);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -318,22 +397,24 @@ html, body {
 }
 
 .modal-card {
-  width: 860px;
-  max-height: 820px;
-  background: #121726;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  border-radius: 28px;
+  width: 880px;
+  max-height: 880px;
+  background: linear-gradient(135deg, rgba(24, 30, 48, 0.92), rgba(14, 18, 30, 0.92));
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  border-radius: 30px;
   padding: 36px 40px;
   overflow: hidden;
+  font-family: 'Outfit', sans-serif;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .modal-header h2 {
@@ -343,7 +424,7 @@ html, body {
 
 .modal-hint {
   font-size: 17px;
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .settings-list {
@@ -355,22 +436,19 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 24px;
-  margin-bottom: 12px;
+  padding: 15px 24px;
+  margin-bottom: 10px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border: 2px solid transparent;
   font-size: 22px;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
-  will-change: transform;
 }
 
 .modal-row.focused {
   background: #ffffff;
   color: #0b0f18;
   border-color: #ffffff;
-  transform: translate3d(0, 0, 0) scale(1.02);
+  transform: scale(1.02);
 }
 
 .modal-row .row-val {
@@ -382,6 +460,129 @@ html, body {
   color: #0f4c81;
 }
 
+.picker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 99;
+  background: rgba(5, 7, 12, 0.94);
+  text-align: center;
+  padding-top: 80px;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+}
+
+.picker h2 {
+  font-size: 48px;
+  margin-bottom: 30px;
+}
+
+.picker div {
+  width: 900px;
+  margin: 0 auto 12px;
+  height: 68px;
+  line-height: 68px;
+  font-size: 30px;
+  border-radius: 34px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.picker div.sel {
+  background: #ffffff;
+  color: #0b0d12;
+}
+
+/* Sleep Clock / Photo Frame Screensaver (with live seconds) */
+.saver {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  text-shadow: 0 10px 44px rgba(0, 0, 0, 0.85);
+  font-family: 'Sora', -apple-system, sans-serif;
+}
+
+.saver-time {
+  font-size: 248px;
+  font-weight: 200;
+  letter-spacing: -6px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  color: #ffffff;
+}
+
+.saver-sec {
+  font-size: 112px;
+  font-weight: 300;
+  letter-spacing: -2px;
+  color: #7dd3fc;
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.saver-ampm {
+  font-size: 54px;
+  font-style: normal;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  margin-left: 16px;
+}
+
+.saver-meta {
+  margin-top: 22px;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 10px 32px;
+  border-radius: 999px;
+  background: rgba(10, 14, 24, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+body.saving .saver {
+  opacity: 1;
+}
+
+body.saving #ui-shell,
+body.saving .remote-hints {
+  opacity: 0;
+}
+
+/* Bottom Remote Hint Bar */
+.remote-hints {
+  position: absolute;
+  bottom: 22px;
+  right: 84px;
+  z-index: 25;
+  display: flex;
+  gap: 22px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.68);
+  transition: opacity 0.4s ease;
+}
+
+.remote-hints b {
+  color: #ffffff;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
 /* Toast */
 .toast {
   position: absolute;
@@ -389,10 +590,11 @@ html, body {
   left: 50%;
   transform: translate3d(-50%, 24px, 0);
   background: rgba(20, 26, 42, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #ffffff;
   padding: 16px 32px;
   border-radius: 999px;
+  font-family: 'Outfit', sans-serif;
   font-size: 20px;
   font-weight: 500;
   opacity: 0;
@@ -406,133 +608,60 @@ html, body {
   transform: translate3d(-50%, 0, 0);
 }
 
-/* smoothness on TV hardware */
-*{will-change:auto!important}
-.bg-layer{transform:none!important;transition:opacity .8s ease!important;image-rendering:auto}
-.modal-card *{transition:none!important}
-
-/* header only with the favourites */
-.top-bar{transition:opacity .2s}
-body.in-grid .top-bar{opacity:0}
-.picker{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:99;background:rgba(5,7,12,.95);text-align:center;padding-top:80px;color:#fff}
-.picker h2{font-size:48px;margin-bottom:30px}
-.picker div{width:900px;margin:0 auto 12px;height:68px;line-height:68px;font-size:30px;border-radius:34px;background:rgba(255,255,255,.08);overflow:hidden}
-.picker div.sel{background:#fff;color:#0b0d12}
-
-.weather{font-size:30px;font-weight:600;color:#a7f3d0;margin-top:6px}
-.thought{font-size:23px;color:rgba(255,255,255,.85);margin-top:4px}
-.saver{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s;text-shadow:0 8px 40px #000}
-.saver b{font-size:260px;font-weight:300}.saver span{font-size:40px}
-body.saving .saver{opacity:1}body.saving #ui-shell{opacity:0}
-#ui-shell{transition:opacity .6s}
-.welcome{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:200;display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:600;color:#fff;flex-direction:column;background:radial-gradient(circle at 50% 45%,#232a44,#05060a 70%)!important;animation:bye 4.2s forwards!important}
-@keyframes bye{0%,70%{opacity:1}100%{opacity:0}}
-
-/* aurora glass look, bigger cards */
-.dock-row .app-card{width:316px!important;height:180px!important}
-.apps-grid .app-card{width:404px!important;height:228px!important}
-.app-card{border-radius:30px!important}
-.app-logo-wrap svg{transform:scale(1.08)}
-.dock-container{border-radius:48px!important}
-.pill-btn.focused{background:rgba(255,255,255,.95)!important;color:#0b0d12!important}
-
-/* frosted glass + clean Sora typography */
-body,button,.picker{font-family:Outfit,sans-serif!important}
-.greeting,.clock-time,.clock-ampm,.clock-date,.weather,.thought{font-family:Sora,sans-serif!important;color:#fff!important}
-.clock-ampm,.clock-date,.weather,.thought{color:rgba(255,255,255,.92)!important}
-.bg-vignette{background:linear-gradient(180deg,rgba(6,9,15,.42),rgba(6,9,15,0) 35%,rgba(5,7,12,.76))!important}
-.pill-btn,.dock-container,.hero-title,.hero-subtitle,.section-label,.modal-card{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;border:1px solid rgba(255,255,255,.32)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.28)!important}
-.hero-title,.hero-subtitle,.section-label{display:table;border-radius:30px;padding:6px 30px!important;color:#fff!important}
-.hero-title{font-size:64px!important;font-weight:500!important}
-.hero-subtitle,.section-label{font-size:22px!important;margin-top:10px}
-.section-label{margin-bottom:22px}
-
-.welcome small,.welcome b,.welcome span{font-family:Sora,sans-serif;opacity:0;animation:rise .9s ease-out forwards;z-index:2}
-.welcome small{font-size:30px;letter-spacing:14px;animation-delay:.3s}
-.welcome b{font-size:170px;font-weight:200;margin:10px 0;animation-delay:.7s}
-.welcome span{font-size:28px;font-weight:400;opacity:0;animation-delay:1.3s}
-.welcome i{position:absolute;left:50%;top:50%;width:500px;height:500px;margin:-250px 0 0 -250px;border:2px solid rgba(255,255,255,.35);border-radius:50%;opacity:0;animation:ring 3s ease-out forwards}
-.welcome i:nth-child(2){animation-delay:.5s}.welcome i:nth-child(3){animation-delay:1s}
-.welcome u{position:absolute;left:760px;bottom:170px;width:400px;height:4px;border-radius:2px;background:#fff;transform-origin:left;animation:load 3.4s ease-in-out forwards}
-@keyframes rise{from{opacity:0;transform:translate3d(0,50px,0)}to{opacity:1;transform:none}}
-@keyframes ring{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
-@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-/* ===== Apple TV (tvOS) Smooth Spring Animations + Bigger Clock + Colored Glass ===== */
-.clock-time {
-  font-size: 152px !important;
-  font-weight: 200 !important;
-  letter-spacing: -4px !important;
-  text-shadow: 0 10px 35px rgba(0, 0, 0, 0.55) !important;
-}
-
-.clock-ampm {
-  font-size: 42px !important;
-  font-weight: 500 !important;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55) !important;
-}
-
-.clock-date {
-  font-size: 27px !important;
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
-}
-
-.greeting {
-  font-style: normal !important;
-  font-weight: 400 !important;
-  font-size: 26px !important;
-  letter-spacing: 4px !important;
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
-}
-
-.app-card {
-  background-color: rgba(20, 24, 36, 0.42) !important;
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  border: 2px solid rgba(255, 255, 255, 0.3) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42), 0 12px 24px rgba(0, 0, 0, 0.35) !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1),
-              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.22s ease !important;
-}
-
-.app-card.focused {
-  transform: translate3d(0, -14px, 0) scale(1.13) !important;
-  border-color: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85),
-              0 28px 48px rgba(0, 0, 0, 0.65),
-              0 0 36px rgba(255, 255, 255, 0.22) !important;
-  z-index: 30;
-}
-
-.app-card::before {
-  content: "";
+/* Welcome Screen */
+.welcome {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 100%);
-  opacity: 0.65;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-  border-radius: inherit;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: radial-gradient(circle at 50% 45%, #232a44, #05060a 70%);
+  animation: bye 4.2s forwards;
 }
 
-.app-card.focused::before {
-  opacity: 1;
+.welcome small, .welcome b, .welcome span {
+  font-family: 'Sora', sans-serif;
+  opacity: 0;
+  animation: rise 0.9s ease-out forwards;
+  z-index: 2;
 }
 
-.pill-btn {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: transform 0.24s cubic-bezier(0.22, 1.2, 0.36, 1),
-              background-color 0.22s ease,
-              color 0.22s ease !important;
+.welcome small { font-size: 30px; letter-spacing: 14px; animation-delay: 0.3s; }
+.welcome b { font-size: 170px; font-weight: 200; margin: 10px 0; animation-delay: 0.7s; }
+.welcome span { font-size: 28px; font-weight: 400; animation-delay: 1.3s; }
+.welcome i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 500px;
+  height: 500px;
+  margin: -250px 0 0 -250px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 3s ease-out forwards;
+}
+.welcome i:nth-child(2) { animation-delay: 0.5s; }
+.welcome i:nth-child(3) { animation-delay: 1s; }
+.welcome u {
+  position: absolute;
+  left: 760px;
+  bottom: 170px;
+  width: 400px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff;
+  transform-origin: left;
+  animation: load 3.4s ease-in-out forwards;
 }
 
-#content-track {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform !important;
-}
-
-.hero-title {
-  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
+@keyframes bye { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 50px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ring { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2); } }
+@keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
